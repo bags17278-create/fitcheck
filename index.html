@@ -126,10 +126,18 @@
     <p class="sub">대분류를 고르면 세부 품목이 바뀌고, 품목별 내 기준과 비교해요.</p>
 
     <div class="section-label">1. 카테고리 선택</div>
-    <div class="groups" id="groups"></div>
+    <div class="groups" id="groups">
+      <button type="button" class="choice-btn active" onclick="selectGroup('outer')">아우터</button>
+      <button type="button" class="choice-btn" onclick="selectGroup('pants')">바지</button>
+      <button type="button" class="choice-btn" onclick="selectGroup('top')">상의</button>
+    </div>
 
     <div class="section-label">2. 세부 품목 선택</div>
-    <div class="items" id="items"></div>
+    <div class="items" id="items">
+      <button type="button" class="choice-btn active" onclick="selectItem('zipup')">후드집업</button>
+      <button type="button" class="choice-btn" onclick="selectItem('windbreaker')">바람막이</button>
+      <button type="button" class="choice-btn" onclick="selectItem('padding')">패딩</button>
+    </div>
 
     <div class="box">
       <div class="box-title">
@@ -206,4 +214,172 @@
     let savedData = {};
     try {
       savedData = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
-    } catch (
+    } catch (e) {
+      savedData = {};
+    }
+
+    function getGroupObj() { return TREE[currentGroup] || TREE.outer; }
+    function getItemObj() {
+      const grp = getGroupObj();
+      return grp.items.find(i => i.key === currentItem) || grp.items[0];
+    }
+
+    function selectGroup(groupKey) {
+      currentGroup = groupKey;
+      currentItem = TREE[groupKey].items[0].key;
+      syncUI();
+    }
+    function selectItem(itemKey) {
+      currentItem = itemKey;
+      syncUI();
+    }
+
+    function renderGroups() {
+      const wrap = document.getElementById('groups');
+      if (!wrap) return;
+      wrap.innerHTML = Object.entries(TREE).map(([key, grp]) =>
+        `<button type="button" class="choice-btn${key === currentGroup ? ' active' : ''}" onclick="selectGroup('${key}')">${grp.label}</button>`
+      ).join('');
+    }
+
+    function renderItems() {
+      const wrap = document.getElementById('items');
+      if (!wrap) return;
+      wrap.innerHTML = getGroupObj().items.map(item =>
+        `<button type="button" class="choice-btn${item.key === currentItem ? ' active' : ''}" onclick="selectItem('${item.key}')">${item.label}</button>`
+      ).join('');
+    }
+
+    function syncUI() {
+      renderGroups();
+      renderItems();
+
+      const grp = getGroupObj();
+      const item = getItemObj();
+      const isPants = grp.type === 'pants';
+      const aLabel = '총장 (cm)';
+      const bLabel = isPants ? '허리단면 (cm)' : '어깨너비 (cm)';
+      const storageId = `${currentGroup}_${item.key}`;
+      const base = savedData[storageId] || { a: item.a, b: item.b };
+
+      document.getElementById('baseTitle').textContent = `내 ${item.label} 기준`;
+      document.getElementById('targetTitle').textContent = `살 ${item.label} 실측`;
+      document.getElementById('baseALabel').textContent = aLabel;
+      document.getElementById('baseBLabel').textContent = bLabel;
+      document.getElementById('newALabel').textContent = aLabel;
+      document.getElementById('newBLabel').textContent = bLabel;
+
+      document.getElementById('baseA').value = base.a;
+      document.getElementById('baseB').value = base.b;
+      document.getElementById('newA').value = '';
+      document.getElementById('newB').value = '';
+      document.getElementById('newA').placeholder = isPants ? `예: ${item.a}` : `예: ${item.a + 1}`;
+      document.getElementById('newB').placeholder = isPants ? `예: ${item.b}` : `예: ${item.b - 2}`;
+      document.getElementById('savedNote').textContent = savedData[storageId]
+        ? '저장된 내 기준 불러옴'
+        : '기본값 표시 중 (내 기준 입력 후 저장 가능)';
+      document.getElementById('result').style.display = 'none';
+    }
+
+    function saveBase() {
+      const a = parseFloat(document.getElementById('baseA').value);
+      const b = parseFloat(document.getElementById('baseB').value);
+      if (Number.isNaN(a) || Number.isNaN(b)) {
+        document.getElementById('savedNote').textContent = '두 값을 모두 숫자로 입력해 주세요.';
+        return;
+      }
+      const item = getItemObj();
+      const storageId = `${currentGroup}_${item.key}`;
+      savedData[storageId] = { a, b };
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(savedData)); } catch (e) {}
+      document.getElementById('savedNote').textContent = `${item.label} 기준 저장 완료 (${a} / ${b})`;
+    }
+
+    function compareFit() {
+      const grp = getGroupObj();
+      const item = getItemObj();
+      const isPants = grp.type === 'pants';
+      const baseA = parseFloat(document.getElementById('baseA').value);
+      const baseB = parseFloat(document.getElementById('baseB').value);
+      const newA = parseFloat(document.getElementById('newA').value);
+      const newB = parseFloat(document.getElementById('newB').value);
+      const resultBox = document.getElementById('result');
+
+      if ([baseA, baseB, newA, newB].some(Number.isNaN)) {
+        resultBox.style.display = 'block';
+        resultBox.className = 'result warn';
+        resultBox.innerHTML = '기준과 살 옷 숫자를 모두 입력해 주세요!';
+        return;
+      }
+
+      const diffA = +(newA - baseA).toFixed(1);
+      const diffB = +(newB - baseB).toFixed(1);
+      let msg = '';
+      let isWarn = false;
+
+      if (isPants) {
+        if (diffB <= -2.5 && diffA <= -3) {
+          msg = '⛔ 허리·기장 둘 다 작아요. 이 바지는 비추(패스)!';
+          isWarn = true;
+        } else if (diffB <= -2) {
+          msg = '⚠️ 허리가 꽤 타이트해요. 실측 꼭 다시 확인!';
+          isWarn = true;
+        } else if (diffB >= 6) {
+          msg = '⚠️ 허리가 꽤 커요. 벨트나 수선 감안 필요!';
+          isWarn = true;
+        } else if (diffB >= 3.6) {
+          msg = '⚠️ 허리에 여유가 꽤 있어요. 넉넉한 핏 주의!';
+          isWarn = true;
+        } else if (diffA >= 4) {
+          msg = '⚠️ 기장이 꽤 길어요. 한 번 접어 입거나 수선 감안!';
+          isWarn = true;
+        } else if (diffA <= -3.5) {
+          msg = '⚠️ 기장이 짧아요. 발목 기장 원할 때만 추천!';
+          isWarn = true;
+        } else if (diffB > 1.5) {
+          msg = '✅ 허리가 살짝 여유 있어요.';
+        } else {
+          msg = `✅ 내 ${item.label} 기준이랑 꽤 잘 맞아요!`;
+        }
+      } else {
+        if (diffB <= -4 && diffA <= -4) {
+          msg = '⛔ 총장·어깨 둘 다 한참 작아요. 이 옷은 비추(패스)!';
+          isWarn = true;
+        } else if (diffB <= -2 && diffA >= 2) {
+          msg = '⚠️ 어깨는 좁은데 기장은 이미 길어요. 사이즈 업하면 롱기장 주의!';
+          isWarn = true;
+        } else if (diffB <= -2) {
+          msg = '⚠️ 어깨가 좁아요. 기장 여유 있으면 한 사이즈 업 고려!';
+          isWarn = true;
+        } else if (diffB >= 6) {
+          msg = '⚠️ 어깨가 꽤 넓어요. 처짐·부함 주의!';
+          isWarn = true;
+        } else if (diffB >= 3.6) {
+          msg = '⚠️ 오버핏 느낌 주의! 세미오버~오버핏으로 떨어져요.';
+          isWarn = true;
+        } else if (diffA <= -4) {
+          msg = '⚠️ 기장이 한참 짧아요. 크롭 핏 원할 때만 추천!';
+          isWarn = true;
+        } else if (diffA >= 3) {
+          msg = '⚠️ 기장이 꽤 길어요. 오버핏 아니면 비추!';
+          isWarn = true;
+        } else if (diffB > 1.5) {
+          msg = '✅ 어깨가 살짝 여유 있어요(세미오버 쪽).';
+        } else {
+          msg = `✅ 내 ${item.label} 기준이랑 거의 똑같아요!`;
+        }
+      }
+
+      const bUnit = isPants ? '허리' : '어깨';
+      const fmt = v => (v >= 0 ? `+${v}` : `${v}`);
+      const detail = `총장 ${fmt(diffA)}cm / ${bUnit} ${fmt(diffB)}cm 차이`;
+
+      resultBox.style.display = 'block';
+      resultBox.className = isWarn ? 'result warn' : 'result good';
+      resultBox.innerHTML = `${msg}<div class="detail">${detail}</div>`;
+    }
+
+    syncUI();
+  </script>
+</body>
+</html>
