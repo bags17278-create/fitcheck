@@ -336,12 +336,20 @@
         } else if (diffB <= -2) {
           msg = '⚠️ 허리가 꽤 타이트해요. 실측 꼭 다시 확인!';
           isWarn = true;
+        } else if (diffB >= 6) {
+          msg = '⚠️ 허리가 꽤 커요. 벨트나 수선 감안 필요!';
+          isWarn = true;
+        } else if (diffB >= 3.6) {
+          msg = '⚠️ 허리에 여유가 꽤 있어요. 넉넉한 핏 주의!';
+          isWarn = true;
         } else if (diffA >= 4) {
           msg = '⚠️ 기장이 꽤 길어요. 한 번 접어 입거나 수선 감안!';
           isWarn = true;
         } else if (diffA <= -3.5) {
           msg = '⚠️ 기장이 짧아요. 발목 기장 원할 때만 추천!';
           isWarn = true;
+        } else if (diffB > 1.5) {
+          msg = '✅ 허리가 살짝 여유 있어요.';
         } else {
           msg = `✅ 내 ${item.label} 기준이랑 꽤 잘 맞아요!`;
         }
@@ -355,27 +363,11 @@
         } else if (diffB <= -2) {
           msg = '⚠️ 어깨가 좁아요. 기장 여유 있으면 한 사이즈 업 고려!';
           isWarn = true;
+        } else if (diffB >= 6) {
+          msg = '⚠️ 어깨가 꽤 넓어요. 처짐·부함 주의!';
+          isWarn = true;
+        } else if (diffB >= 3.6) {
+          msg = '⚠️ 오버핏 느낌 주의! 세미오버~오버핏으로 떨어져요.';
+          isWarn = true;
         } else if (diffA <= -4) {
-          msg = '⚠️ 기장이 한참 짧아요. 크롭 핏 원할 때만 추천!';
-          isWarn = true;
-        } else if (diffA >= 3) {
-          msg = '⚠️ 기장이 꽤 길어요. 오버핏 아니면 비추!';
-          isWarn = true;
-        } else {
-          msg = `✅ 내 ${item.label} 기준이랑 거의 똑같아요!`;
-        }
-      }
-
-      const bUnit = isPants ? '허리' : '어깨';
-      const fmt = v => (v >= 0 ? `+${v}` : `${v}`);
-      const detail = `총장 ${fmt(diffA)}cm / ${bUnit} ${fmt(diffB)}cm 차이`;
-
-      resultBox.style.display = 'block';
-      resultBox.className = isWarn ? 'result warn' : 'result good';
-      resultBox.innerHTML = `${msg}<div class="detail">${detail}</div>`;
-    }
-
-    syncUI();
-  </script>
-</body>
-</html>
+          msg = '⚠️ 기장이 한참 짧아요. 크롭 핏 원
