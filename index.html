@@ -1,99 +1,381 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FitCheck - 초단순 사이즈 비교기</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitCheck - 카테고리별 사이즈 비교</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-    body { background: #f5f5f5; color: #111; display: flex; justify-content: center; padding: 24px 16px; }
-    .card { background: #fff; width: 100%; max-width: 420px; border-radius: 16px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
-    h1 { font-size: 22px; font-weight: 800; margin-bottom: 6px; letter-spacing: -0.5px; }
-    .sub { font-size: 13px; color: #666; margin-bottom: 24px; }
-    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; margin-top: 16px; }
-    select, input { width: 100%; padding: 12px; border: 1.5px solid #e5e5e5; border-radius: 10px; font-size: 15px; background: #fafafa; }
-    select:focus, input:focus { outline: none; border-color: #111; background: #fff; }
-    .row { display: flex; gap: 10px; }
-    .row > div { flex: 1; }
-    button { width: 100%; margin-top: 24px; padding: 14px; background: #111; color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; }
-    button:hover { background: #333; }
-    #result { margin-top: 20px; padding: 16px; border-radius: 12px; font-size: 15px; font-weight: 700; line-height: 1.5; display: none; text-align: center; }
-    .warn { background: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
-    .good { background: #e8f5e9; color: #2e7d32; border: 1px solid #c8e6c9; }
-    .detail { font-size: 12px; font-weight: 400; color: #555; margin-top: 6px; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f3f4f6;
+      color: #111827;
+    }
+    .card {
+      max-width: 460px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+    }
+    h1 { margin: 0 0 6px; font-size: 24px; }
+    .sub { margin: 0 0 18px; color: #6b7280; font-size: 14px; }
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #6b7280;
+      margin-bottom: 8px;
+    }
+    .groups {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .items {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .choice-btn {
+      padding: 10px 6px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      background: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #374151;
+    }
+    .choice-btn.active {
+      background: #111827;
+      color: #fff;
+      border-color: #111827;
+    }
+    .box {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .box-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      color: #4b5563;
+      margin-bottom: 4px;
+    }
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 15px;
+      background: #fff;
+    }
+    button.primary {
+      width: 100%;
+      padding: 13px;
+      border: 0;
+      border-radius: 12px;
+      background: #111827;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.secondary {
+      padding: 7px 11px;
+      border: 1px solid #d1d5db;
+      border-radius: 9px;
+      background: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #111827;
+    }
+    .result {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      display: none;
+      line-height: 1.45;
+    }
+    .good { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+    .warn { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .detail { margin-top: 6px; font-size: 13px; opacity: 0.9; }
+    .saved-note { font-size: 12px; color: #059669; margin-top: 8px; min-height: 16px; }
   </style>
 </head>
 <body>
   <div class="card">
     <h1>FitCheck</h1>
-    <p class="sub">내 인생템 1개랑 사고 싶은 옷 실측만 비교하세요.</p>
+    <p class="sub">대분류를 고르면 세부 품목이 바뀌고, 품목별 내 기준과 비교해요.</p>
 
-    <label>1. 평소 제일 잘 맞는 내 옷</label>
-    <select id="baseItem">
-      <option value="67,52">나이키 맨투맨 M (총장 67 / 어깨 52)</option>
-      <option value="70,56">나이키 맨투맨 L (총장 70 / 어깨 56)</option>
-      <option value="72,50">칼하트 반팔 S (총장 72 / 어깨 50)</option>
-      <option value="69,55">스투시 후드 M (총장 69 / 어깨 55)</option>
-    </select>
+    <div class="section-label">1. 카테고리 선택</div>
+    <div class="groups" id="groups"></div>
 
-    <label>2. 사고 싶은 옷 실측 (cm)</label>
-    <div class="row">
-      <div>
-        <input type="number" id="newLength" placeholder="총장 (예: 68)">
+    <div class="section-label">2. 세부 품목 선택</div>
+    <div class="items" id="items"></div>
+
+    <div class="box">
+      <div class="box-title">
+        <span id="baseTitle">내 기준 사이즈</span>
+        <button class="secondary" type="button" onclick="saveBase()">기준 저장</button>
       </div>
-      <div>
-        <input type="number" id="newShoulder" placeholder="어깨 (예: 50)">
+      <div class="grid-2">
+        <div>
+          <label id="baseALabel" for="baseA">총장 (cm)</label>
+          <input id="baseA" type="number" step="0.5" />
+        </div>
+        <div>
+          <label id="baseBLabel" for="baseB">어깨너비 (cm)</label>
+          <input id="baseB" type="number" step="0.5" />
+        </div>
+      </div>
+      <div class="saved-note" id="savedNote"></div>
+    </div>
+
+    <div class="box">
+      <div class="box-title">
+        <span id="targetTitle">살 옷 실측</span>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label id="newALabel" for="newA">총장 (cm)</label>
+          <input id="newA" type="number" step="0.5" placeholder="예: 68" />
+        </div>
+        <div>
+          <label id="newBLabel" for="newB">어깨너비 (cm)</label>
+          <input id="newB" type="number" step="0.5" placeholder="예: 50" />
+        </div>
       </div>
     </div>
 
-    <button onclick="compareFit()">바로 비교하기</button>
-    <div id="result"></div>
+    <button class="primary" type="button" onclick="compareFit()">바로 비교하기</button>
+    <div id="result" class="result"></div>
   </div>
 
-<script>
+  <script>
+    const STORAGE_KEY = 'fitcheck_tree_v1';
+    const TREE = {
+      outer: {
+        label: '아우터',
+        type: 'top',
+        items: [
+          { key: 'zipup', label: '후드집업', a: 67, b: 52 },
+          { key: 'windbreaker', label: '바람막이', a: 68, b: 53 },
+          { key: 'padding', label: '패딩', a: 69, b: 54 }
+        ]
+      },
+      pants: {
+        label: '바지',
+        type: 'pants',
+        items: [
+          { key: 'denim', label: '청바지', a: 101, b: 38 },
+          { key: 'sweatpants', label: '스웨트팬츠', a: 99, b: 36 },
+          { key: 'shorts', label: '반바지', a: 48, b: 35 }
+        ]
+      },
+      top: {
+        label: '상의',
+        type: 'top',
+        items: [
+          { key: 'tee', label: '반팔', a: 68, b: 49 },
+          { key: 'hoodie', label: '후드티', a: 67, b: 53 },
+          { key: 'sweatshirt', label: '맨투맨', a: 67, b: 52 }
+        ]
+      }
+    };
+
+    let currentGroup = 'outer';
+    let currentItem = 'zipup';
+    let savedData = loadData();
+
+    function loadData() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function getGroupObj() {
+      return TREE[currentGroup];
+    }
+
+    function getItemObj() {
+      return getGroupObj().items.find(i => i.key === currentItem) || getGroupObj().items[0];
+    }
+
+    function renderGroups() {
+      const wrap = document.getElementById('groups');
+      wrap.innerHTML = '';
+      Object.entries(TREE).forEach(([key, grp]) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'choice-btn' + (key === currentGroup ? ' active' : '');
+        btn.textContent = grp.label;
+        btn.onclick = () => selectGroup(key);
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderItems() {
+      const wrap = document.getElementById('items');
+      wrap.innerHTML = '';
+      getGroupObj().items.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'choice-btn' + (item.key === currentItem ? ' active' : '');
+        btn.textContent = item.label;
+        btn.onclick = () => selectItem(item.key);
+        wrap.appendChild(btn);
+      });
+    }
+
+    function selectGroup(groupKey) {
+      currentGroup = groupKey;
+      currentItem = TREE[groupKey].items[0].key;
+      syncUI();
+    }
+
+    function selectItem(itemKey) {
+      currentItem = itemKey;
+      syncUI();
+    }
+
+    function syncUI() {
+      renderGroups();
+      renderItems();
+
+      const grp = getGroupObj();
+      const item = getItemObj();
+      const isPants = grp.type === 'pants';
+      const aLabel = '총장 (cm)';
+      const bLabel = isPants ? '허리단면 (cm)' : '어깨너비 (cm)';
+      const storageId = `${currentGroup}_${item.key}`;
+      const base = savedData[storageId] || { a: item.a, b: item.b };
+
+      document.getElementById('baseTitle').textContent = `내 ${item.label} 기준`;
+      document.getElementById('targetTitle').textContent = `살 ${item.label} 실측`;
+      document.getElementById('baseALabel').textContent = aLabel;
+      document.getElementById('baseBLabel').textContent = bLabel;
+      document.getElementById('newALabel').textContent = aLabel;
+      document.getElementById('newBLabel').textContent = bLabel;
+
+      document.getElementById('baseA').value = base.a;
+      document.getElementById('baseB').value = base.b;
+      document.getElementById('newA').value = '';
+      document.getElementById('newB').value = '';
+      document.getElementById('newA').placeholder = isPants ? `예: ${item.a}` : `예: ${item.a + 1}`;
+      document.getElementById('newB').placeholder = isPants ? `예: ${item.b}` : `예: ${item.b - 2}`;
+      document.getElementById('savedNote').textContent = savedData[storageId]
+        ? '저장된 내 기준 불러옴'
+        : '기본값 표시 중 (내 기준 입력 후 저장 가능)';
+      document.getElementById('result').style.display = 'none';
+    }
+
+    function saveBase() {
+      const a = parseFloat(document.getElementById('baseA').value);
+      const b = parseFloat(document.getElementById('baseB').value);
+      if (Number.isNaN(a) || Number.isNaN(b)) {
+        document.getElementById('savedNote').textContent = '두 값을 모두 숫자로 입력해 주세요.';
+        return;
+      }
+      const item = getItemObj();
+      const storageId = `${currentGroup}_${item.key}`;
+      savedData[storageId] = { a, b };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(savedData));
+      document.getElementById('savedNote').textContent = `${item.label} 기준 저장 완료 (${a} / ${b})`;
+    }
+
     function compareFit() {
-      const [baseLen, baseSh] = document.getElementById('baseItem').value.split(',').map(Number);
-      const newLen = parseFloat(document.getElementById('newLength').value);
-      const newSh = parseFloat(document.getElementById('newShoulder').value);
+      const grp = getGroupObj();
+      const item = getItemObj();
+      const isPants = grp.type === 'pants';
+      const baseA = parseFloat(document.getElementById('baseA').value);
+      const baseB = parseFloat(document.getElementById('baseB').value);
+      const newA = parseFloat(document.getElementById('newA').value);
+      const newB = parseFloat(document.getElementById('newB').value);
       const resultBox = document.getElementById('result');
 
-      if (isNaN(newLen) || isNaN(newSh)) {
+      if ([baseA, baseB, newA, newB].some(Number.isNaN)) {
         resultBox.style.display = 'block';
-        resultBox.className = 'warn';
-        resultBox.innerHTML = '총장과 어깨너비 숫자를 둘 다 입력해 주세요!';
+        resultBox.className = 'result warn';
+        resultBox.innerHTML = '기준과 살 옷 숫자를 모두 입력해 주세요!';
         return;
       }
 
-      const lenDiff = newLen - baseLen;
-      const shDiff = newSh - baseSh;
+      const diffA = +(newA - baseA).toFixed(1);
+      const diffB = +(newB - baseB).toFixed(1);
       let msg = '';
       let isWarn = false;
 
-      if (shDiff <= -4 && lenDiff <= -4) {
-        msg = '⛔ 총장·어깨 둘 다 한참 작아요. 이 옷은 비추(패스)!';
-        isWarn = true;
-      } else if (shDiff <= -2 && lenDiff >= 2) {
-        msg = '⚠️ 어깨는 좁은데 기장은 이미 길어요. 사이즈 업하면 롱기장 주의!';
-        isWarn = true;
-      } else if (shDiff <= -2) {
-        msg = '⚠️ 어깨가 좁아요. 기장 여유 있으면 한 사이즈 업 고려!';
-        isWarn = true;
-      } else if (lenDiff <= -4) {
-        msg = '⚠️ 기장이 한참 짧아요. 크롭 핏 원할 때만 추천!';
-        isWarn = true;
-      } else if (lenDiff >= 3) {
-        msg = '⚠️ 기장이 꽤 길어요. 오버핏 아니면 비추!';
-        isWarn = true;
+      if (isPants) {
+        if (diffB <= -2.5 && diffA <= -3) {
+          msg = '⛔ 허리·기장 둘 다 작아요. 이 바지는 비추(패스)!';
+          isWarn = true;
+        } else if (diffB <= -2) {
+          msg = '⚠️ 허리가 꽤 타이트해요. 실측 꼭 다시 확인!';
+          isWarn = true;
+        } else if (diffA >= 4) {
+          msg = '⚠️ 기장이 꽤 길어요. 한 번 접어 입거나 수선 감안!';
+          isWarn = true;
+        } else if (diffA <= -3.5) {
+          msg = '⚠️ 기장이 짧아요. 발목 기장 원할 때만 추천!';
+          isWarn = true;
+        } else {
+          msg = `✅ 내 ${item.label} 기준이랑 꽤 잘 맞아요!`;
+        }
       } else {
-        msg = '✅ 평소 입는 핏이랑 거의 똑같아요!';
-        isWarn = false;
+        if (diffB <= -4 && diffA <= -4) {
+          msg = '⛔ 총장·어깨 둘 다 한참 작아요. 이 옷은 비추(패스)!';
+          isWarn = true;
+        } else if (diffB <= -2 && diffA >= 2) {
+          msg = '⚠️ 어깨는 좁은데 기장은 이미 길어요. 사이즈 업하면 롱기장 주의!';
+          isWarn = true;
+        } else if (diffB <= -2) {
+          msg = '⚠️ 어깨가 좁아요. 기장 여유 있으면 한 사이즈 업 고려!';
+          isWarn = true;
+        } else if (diffA <= -4) {
+          msg = '⚠️ 기장이 한참 짧아요. 크롭 핏 원할 때만 추천!';
+          isWarn = true;
+        } else if (diffA >= 3) {
+          msg = '⚠️ 기장이 꽤 길어요. 오버핏 아니면 비추!';
+          isWarn = true;
+        } else {
+          msg = `✅ 내 ${item.label} 기준이랑 거의 똑같아요!`;
+        }
       }
 
-      const detail = `총장 ${lenDiff >= 0 ? '+' : ''}${lenDiff}cm / 어깨 ${shDiff >= 0 ? '+' : ''}${shDiff}cm 차이`;
+      const bUnit = isPants ? '허리' : '어깨';
+      const fmt = v => (v >= 0 ? `+${v}` : `${v}`);
+      const detail = `총장 ${fmt(diffA)}cm / ${bUnit} ${fmt(diffB)}cm 차이`;
+
       resultBox.style.display = 'block';
-      resultBox.className = isWarn ? 'warn' : 'good';
+      resultBox.className = isWarn ? 'result warn' : 'result good';
       resultBox.innerHTML = `${msg}<div class="detail">${detail}</div>`;
     }
+
+    syncUI();
   </script>
 </body>
 </html>
