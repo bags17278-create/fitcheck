@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FitCheck - 초단순 사이즈 비교기</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body { background: #f5f5f5; color: #111; display: flex; justify-content: center; padding: 24px 16px; }
+    .card { background: #fff; width: 100%; max-width: 420px; border-radius: 16px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+    h1 { font-size: 22px; font-weight: 800; margin-bottom: 6px; letter-spacing: -0.5px; }
+    .sub { font-size: 13px; color: #666; margin-bottom: 24px; }
+    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; margin-top: 16px; }
+    select, input { width: 100%; padding: 12px; border: 1.5px solid #e5e5e5; border-radius: 10px; font-size: 15px; background: #fafafa; }
+    select:focus, input:focus { outline: none; border-color: #111; background: #fff; }
+    .row { display: flex; gap: 10px; }
+    .row > div { flex: 1; }
+    button { width: 100%; margin-top: 24px; padding: 14px; background: #111; color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; }
+    button:hover { background: #333; }
+    #result { margin-top: 20px; padding: 16px; border-radius: 12px; font-size: 15px; font-weight: 700; line-height: 1.5; display: none; text-align: center; }
+    .warn { background: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
+    .good { background: #e8f5e9; color: #2e7d32; border: 1px solid #c8e6c9; }
+    .detail { font-size: 12px; font-weight: 400; color: #555; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>FitCheck</h1>
+    <p class="sub">내 인생템 1개랑 사고 싶은 옷 실측만 비교하세요.</p>
+
+    <label>1. 평소 제일 잘 맞는 내 옷</label>
+    <select id="baseItem">
+      <option value="67,52">나이키 맨투맨 M (총장 67 / 어깨 52)</option>
+      <option value="70,56">나이키 맨투맨 L (총장 70 / 어깨 56)</option>
+      <option value="72,50">칼하트 반팔 S (총장 72 / 어깨 50)</option>
+      <option value="69,55">스투시 후드 M (총장 69 / 어깨 55)</option>
+    </select>
+
+    <label>2. 사고 싶은 옷 실측 (cm)</label>
+    <div class="row">
+      <div>
+        <input type="number" id="newLength" placeholder="총장 (예: 68)">
+      </div>
+      <div>
+        <input type="number" id="newShoulder" placeholder="어깨 (예: 50)">
+      </div>
+    </div>
+
+    <button onclick="compareFit()">바로 비교하기</button>
+    <div id="result"></div>
+  </div>
+
+  <script>
+    function compareFit() {
+      const [baseLen, baseSh] = document.getElementById('baseItem').value.split(',').map(Number);
+      const newLen = parseFloat(document.getElementById('newLength').value);
+      const newSh = parseFloat(document.getElementById('newShoulder').value);
+      const resultBox = document.getElementById('result');
+
+      if (isNaN(newLen) || isNaN(newSh)) {
+        resultBox.style.display = 'block';
+        resultBox.className = 'warn';
+        resultBox.innerHTML = '총장과 어깨너비 숫자를 둘 다 입력해 주세요!';
+        return;
+      }
+
+      const lenDiff = newLen - baseLen;
+      const shDiff = newSh - baseSh;
+      let msg = '';
+      let isWarn = false;
+
+      if (shDiff <= -2) {
+        msg = '⚠️ 기준 옷보다 어깨가 좁아요. 한 사이즈 업 추천!';
+        isWarn = true;
+      } else if (lenDiff >= 3) {
+        msg = '⚠️ 기장이 꽤 길어요. 오버핏 아니면 비추!';
+        isWarn = true;
+      } else if (lenDiff <= -3) {
+        msg = '⚠️ 평소보다 기장이 짧게 떨어져요 (크롭 느낌).';
+        isWarn = true;
+      } else {
+        msg = '✅ 평소 입는 핏이랑 거의 똑같아요!';
+        isWarn = false;
+      }
+
+      const detail = `총장 ${lenDiff >= 0 ? '+' : ''}${lenDiff}cm / 어깨 ${shDiff >= 0 ? '+' : ''}${shDiff}cm 차이`;
+      resultBox.style.display = 'block';
+      resultBox.className = isWarn ? 'warn' : 'good';
+      resultBox.innerHTML = `${msg}<div class="detail">${detail}</div>`;
+    }
+  </script>
+</body>
+</html>
