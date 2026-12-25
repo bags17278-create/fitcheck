@@ -50,7 +50,7 @@
     <div id="result"></div>
   </div>
 
-  <script>
+<script>
     function compareFit() {
       const [baseLen, baseSh] = document.getElementById('baseItem').value.split(',').map(Number);
       const newLen = parseFloat(document.getElementById('newLength').value);
@@ -69,14 +69,20 @@
       let msg = '';
       let isWarn = false;
 
-      if (shDiff <= -2) {
-        msg = '⚠️ 기준 옷보다 어깨가 좁아요. 한 사이즈 업 추천!';
+      if (shDiff <= -4 && lenDiff <= -4) {
+        msg = '⛔ 총장·어깨 둘 다 한참 작아요. 이 옷은 비추(패스)!';
+        isWarn = true;
+      } else if (shDiff <= -2 && lenDiff >= 2) {
+        msg = '⚠️ 어깨는 좁은데 기장은 이미 길어요. 사이즈 업하면 롱기장 주의!';
+        isWarn = true;
+      } else if (shDiff <= -2) {
+        msg = '⚠️ 어깨가 좁아요. 기장 여유 있으면 한 사이즈 업 고려!';
+        isWarn = true;
+      } else if (lenDiff <= -4) {
+        msg = '⚠️ 기장이 한참 짧아요. 크롭 핏 원할 때만 추천!';
         isWarn = true;
       } else if (lenDiff >= 3) {
         msg = '⚠️ 기장이 꽤 길어요. 오버핏 아니면 비추!';
-        isWarn = true;
-      } else if (lenDiff <= -3) {
-        msg = '⚠️ 평소보다 기장이 짧게 떨어져요 (크롭 느낌).';
         isWarn = true;
       } else {
         msg = '✅ 평소 입는 핏이랑 거의 똑같아요!';
